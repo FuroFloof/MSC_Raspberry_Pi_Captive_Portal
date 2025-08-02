@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprite Animation Demo</title>
+  <style>
+    /* ====== Layout & background ====== */
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #231828, #303651);
+    }
+
+    /* ====== Sprite wrapper ====== */
+    #sprite-wrapper {
+      position: relative;          /* let shadow sit under sprite using absolute */
+      display: inline-block;       /* shrink‑wrap container */
+    }
+
+    /* ====== Sprite (scaled 6×) ====== */
+    #sprite {
+      width: 144px;   /* 24 × 6 */
+      height: 192px;  /* 32 × 6 */
+      image-rendering: pixelated;
+      display: block;              /* eliminate inline-gap */
+    }
+
+    /* ====== Shadow ellipse ====== */
+    #shadow {
+      position: absolute;
+      bottom: 45px;                /* nudge a bit below sprite’s feet */
+      left: 50%;
+      width: 144px;                /* match sprite width */
+      height: 50px;                /* slender ellipse */
+      transform: translateX(-50%) scale(1.1);
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 50%;
+      filter: blur(4px);
+      z-index: -1;                 /* keep it behind the sprite */
+    }
+
+    /* Optional: hide default audio controls */
+    #bgm { display: none; }
+  </style>
+</head>
+<body>
+  <!-- Wrapper keeps sprite & shadow together -->
+  <div id="sprite-wrapper">
+    <img id="sprite" src="/assets/sprites/raw/sleep/0.png" alt="Sleeping sprite" />
+    <div id="shadow"></div>
+  </div>
+
+  <!-- Background music -->
+  <audio id="bgm" src="/assets/audio/bgm.ogg" preload="auto" loop></audio>
+
+  <script>
+    // ====== Sprite frame‑shuffler ======
+    (function () {
+      const frames = [
+        '/assets/sprites/raw/sleep/0.png',
+        '/assets/sprites/raw/sleep/1.png'
+      ];
+      let current = 0;
+      const img = document.getElementById('sprite');
+
+      setInterval(() => {
+        current = (current + 1) % frames.length; // loop frames
+        img.src = frames[current];
+      }, 750); // 0.75 seconds per frame
+    })();
+
+    // ====== Background‑music helper ======
+    (function () {
+      const bgm = document.getElementById('bgm');
+
+      function tryPlay() {
+        bgm.play().catch(() => {
+          /* Most browsers block autoplay with sound until user interaction. */
+        });
+      }
+
+      // Attempt right away (may fail silently)
+      if (document.readyState === 'complete') {
+        tryPlay();
+      } else {
+        window.addEventListener('load', tryPlay);
+      }
+
+      // Guarantee playback after first user interaction
+      ['click', 'keydown', 'touchstart'].forEach(evt => {
+        window.addEventListener(evt, function handler() {
+          bgm.play().catch(() => {/* ignore */});
+          window.removeEventListener(evt, handler);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
